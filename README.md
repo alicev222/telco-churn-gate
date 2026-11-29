@@ -34,11 +34,11 @@ cell-by-cell in VS Code — click ▶ "Run Cell" next to a block, exactly like a
 Jupyter notebook. Run full scripts from the terminal with:
 
 ```bash
-uv run python scripts/orchestration.py # creates an intermediate file, see data/out
-uv run python scripts/modeling.py # creates a model, see data/out
-uv run python scripts/classify.py # a sample classification
+uv run python telco/scripts/orchestration.py # creates an intermediate file, see data/out
+uv run python telco/scripts/modeling.py # creates a model, see data/out
+uv run python telco/scripts/classify.py # a sample classification
 
-uv run python scripts/eda.py # EDA, with fg-data-profiling
+uv run python telco/scripts/eda.py # EDA, with fg-data-profiling
 ```
 
 ## What each file/folder is for (jargon-free)
@@ -48,11 +48,12 @@ uv run python scripts/eda.py # EDA, with fg-data-profiling
 | `pyproject.toml` | The dependency recipe: which Python + which packages the project needs |
 | `uv.lock` | Frozen copy of the recipe → everyone gets identical versions. Changed deps? run `uv sync` or `uv add <pkg>` again |
 | `.venv/` | Where those packages actually got installed. Gitignored — never touch, never commit |
-| `scripts/` | Exploratory analysis code — commit it (e.g. `sandbox.py`) |
-| `notebooks/` | Your local scratch notebooks (`.ipynb`). Gitignored: the committed "notebook" is its `.py` twin in `scripts/` |
-| `jupytext.toml` | Keeps the `notebooks/*.ipynb` ↔ `scripts/*.py` twins pointed at each other |
+| `telco/scripts/` | Exploratory analysis code — commit it |
+| `telco/core/` | Shared helpers (e.g. `utils.py`) |
+| `telco/cli/` | Command-line entry point (`uv run telco`) |
+| `notebooks/` | Your local scratch notebooks (`.ipynb`). Gitignored: the committed "notebook" is its `.py` twin in `telco/scripts/` |
+| `jupytext.toml` | Keeps the `notebooks/*.ipynb` ↔ `telco/scripts/*.py` twins pointed at each other |
 | `.pre-commit-config.yaml` | On every commit: auto-format code and sync twin notebooks |
-| `telco/` | Real project code will go here (e.g. the end-to-end pipeline) |
 | `tests/` | Automated tests |
 | `data/`, `models/`, `reports/`, `figures/` | Gitignored outputs; big files never get committed |
 
@@ -62,15 +63,30 @@ uv run python scripts/eda.py # EDA, with fg-data-profiling
 says exactly what to fix (a lint error, an unformatted file, ...). You can run
 all checks any time with:
 
-```bash
+```sh
 uv run pre-commit run -a
 ```
 
-If you ever want the `.ipynb` of a `.py` in `scripts/`, just run:
+If you want the `.ipynb` of all `.py` in `telco/scripts/`, just run:
 
-```bash
-uv run jupytext --sync scripts/<name>.py
+```sh
+uv run jupytext --sync telco/scripts/*.py
 ```
+
+If you want to generate the notebook for only one `.py` file, run:
+
+```sh
+uv run jupytext --sync telco/scripts/<name>.py
+```
+
+Similarly, if you work in notebooks, you can make the `.py` equivalent. For example, classify.ipynb
+
+> The Pre-commit hook handles the sync automatically when setup.
+
+```sh
+uv run jupytext --sync notebooks/classify.ipynb
+```
+Will create the `telco/scripts/classify.py`
 
 ## Workflow
 

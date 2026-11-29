@@ -57,9 +57,10 @@ print(len(test_split))
 
 # %%
 import joblib
-from cleaning import preprocessor
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
+
+from telco.scripts.cleaning import preprocessor
 
 # %%
 model_pipeline = Pipeline(

@@ -1,78 +1,53 @@
 # %%
-import pandas as pd
-from utils import print_centered_header
+from telco.core.orchestration import merge, read_file
+from telco.core.utils import print_centered_header
 
 # %%
-demographics = pd.read_excel("data/Telco_customer_churn_demographics.xlsx")
+demographics = read_file("data/Telco_customer_churn_demographics.xlsx")
 demographics.head()
-
-# %%
 demographics.info()
-
-# %%
 demographics.describe()
 
-# %%
 print_centered_header("Demographics")
 print(f"shape: {demographics.shape}")
 print(f"unique customer ids: {demographics['Customer ID'].nunique()}")
 
 # %%
-locations = pd.read_excel("data/Telco_customer_churn_location.xlsx")
+locations = read_file("data/Telco_customer_churn_location.xlsx")
 locations.head()
-
-# %%
 locations.info()
-
-# %%
 locations.describe()
 
-# %%
 print_centered_header("Locations")
 print(f"shape: {locations.shape}")
 print(f"unique customer ids: {locations['Customer ID'].nunique()}")
 
 # %%
-population = pd.read_excel("data/Telco_customer_churn_population.xlsx")
+population = read_file("data/Telco_customer_churn_population.xlsx")
 population.head()
-
-# %%
 population.info()
-
-# %%
 population.describe()
 
-# %%
 print_centered_header("Population")
 print(f"shape: {population.shape}")
 print(f"unique zip codes: {population['Zip Code'].nunique()}")
 
 # %%
-services = pd.read_excel("data/Telco_customer_churn_services.xlsx")
+services = read_file("data/Telco_customer_churn_services.xlsx")
 services.head()
-
-# %%
 services.info()
-
-# %%
 services.describe()
 
-# %%
 print_centered_header("Services")
 print(f"shape: {services.shape}")
 print(f"unique customer ids: {services['Customer ID'].nunique()}")
 
 # %%
-status = pd.read_excel("data/Telco_customer_churn_status.xlsx")
+status = read_file("data/Telco_customer_churn_status.xlsx")
 status.head()
-
-# %%
 status.info()
-
-# %%
 status.describe()
 
-# %%
 print_centered_header("Status")
 print(f"shape: {status.shape}")
 print(f"unique customer ids: {status['Customer ID'].nunique()}")
@@ -90,23 +65,6 @@ print(f"unique customer ids: {status['Customer ID'].nunique()}")
 # We will presume Demographics all the records must be present for the customer i.e. every customer will have an entry in Demographics, Location, Services and Status. We will also presume that every customer has a location which is joined to the Population dataset by the Zip Code
 # ```
 
-# %%
-demographics.head(3)
-
-# %%
-demographics.set_index("Customer ID", inplace=True)
-demographics.drop(columns=["Count"], inplace=True)
-print(len(demographics))
-demographics.head(3)
-
-# %%
-services.set_index("Customer ID", inplace=True)
-services.drop(columns=["Count", "Quarter"], inplace=True)
-len(services)
-services.head(3)
-
-# %%
-status.head(3)
 
 # %% [markdown]
 # ## Status
@@ -127,24 +85,6 @@ status.head(3)
 # 1. Churn Category: Known after a churn
 # 1. Churn Reason: Known after a churn
 
-# %%
-status.drop(
-    columns=[
-        "Count",
-        "Quarter",
-        "Satisfaction Score",
-        "Customer Status",
-        "Churn Value",
-        "Churn Score",
-        "CLTV",
-        "Churn Category",
-        "Churn Reason",
-    ],
-    inplace=True,
-)
-status.set_index("Customer ID", inplace=True)
-status.head(3)
-
 # %% [markdown]
 # ## Locations
 #
@@ -154,29 +94,22 @@ status.head(3)
 # 1. State: The same for all customers
 # 1. Country: The same for all customers
 # 1. Lat Long: The same as the latitude and longitude joined together. (Should be easier to manipulate them separately if necessary)
-#
-
-# %%
-locations.drop(columns=["Count", "Country", "State", "Lat Long"], inplace=True)
-locations.set_index("Customer ID", inplace=True)
-locations.head(3)
-
-# %% [markdown]
-# ## Population
-
-# %%
-population.set_index("Zip Code", inplace=True)
-population.drop(columns=["ID"], inplace=True)
-population.head(3)
 
 # %% [markdown]
 # ## Merge
 #
-# One simple dataframe for further exploration
+# `merge` drops the leaky and constant columns (see above), indexes each dataset
+# and joins them into one simple dataframe for further exploration. The inputs
+# are left untouched.
 
 # %%
-df = pd.concat([demographics, status, services, locations], axis=1)
-df = pd.merge(df.reset_index(), population, on="Zip Code")
+df = merge(
+    demographics=demographics,
+    services=services,
+    status=status,
+    locations=locations,
+    population=population,
+)
 print(len(df))
 df.head(3)
 

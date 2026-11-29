@@ -15,11 +15,25 @@ dependencies = [
     "scikit-learn>=1.9.1",
 ]
 
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+
+[tool.uv.build-backend]
+module-name = ["telco"]
+module-root = ""
+
 [dependency-groups]
 dev = [
     "pre-commit>=4.0.0",
     "ruff>=0.17.3",
 ]
+
+[project.scripts]
+telco = "telco.cli.run:main"
 
 [tool.ruff]
 line-length = 88
