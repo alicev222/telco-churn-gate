@@ -56,21 +56,6 @@ print(len(train_split))
 print(len(test_split))
 
 # %%
-import joblib
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.pipeline import Pipeline
+from telco.core.modeling import train_model
 
-from telco.scripts.cleaning import preprocessor
-
-# %%
-model_pipeline = Pipeline(
-    steps=[("preprocessor", preprocessor), ("classifier", RandomForestClassifier())]
-)
-
-# quick model, no validation set, no hyperparameter tuning
-X_train = train_split.drop("Churn Label", axis=1)
-y_train = train_split["Churn Label"].copy()
-
-# %%
-model_pipeline.fit(X_train, y_train)
-joblib.dump(model_pipeline, "data/out/telco_pipeline.pkl")
+model_pipeline, test_split = train_model()
