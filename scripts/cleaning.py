@@ -81,6 +81,22 @@
 # 1. Zip Code: Correlated with Latitude and Longitude and currently pretending to be numerical.
 # 1. Combined or derived columns: If we decide on these, we'll write a custom transformer that can easily be plugged into the workflow.
 
+
+# EDIT ALICE: 
+# ## Cleaning decisions
+#
+# 1. Booleans: each Yes/No column becomes a single 0/1 column.
+# 1. "Contract" Column: ordinal encoding (Month-to-Month=0 < One Year=1 < Two Year=2).
+# 1. Dropped as derived columns: Under 30 and Senior Citizen (from Age) --> CAN USE "AGE,
+#    Dependents --> CAN USE "Number of Dependents"), Referred a Friend  --> CAN USE Number of Referrals).
+# 1. City is not used: 1,106 distinct values; Latitude/Longitude cover location.
+
+# ## Added to the preprocessor: 
+# 1. ("booleans", OneHotEncoder(drop="if_binary", handle_unknown="ignore"), BOOLEANS) --> Yes/No columns -> one 0/1 column each (BOOLEANS was defined but never used, so they were dropped)
+# 1. ("ordinals", OrdinalEncoder(categories=[["Month-to-Month", "One Year", "Two Year"]]), CATEGORICAL_ORDINALS)
+
+
+
 # %% [markdown]
 # ## Return Type
 #
@@ -100,7 +116,7 @@ NUMERICALS = [
     "Total Extra Data Charges",
     "Total Long Distance Charges",
     "Total Revenue",
-    "Zip Code",
+    #"Zip Code", #EDIT ALICE: removed - identifier, Latitude/Longitude already cover location
     "Latitude",
     "Longitude",
     "Population",
@@ -118,11 +134,11 @@ CATEGORICAL_NOMINALS = [
 CATEGORICAL_ORDINALS = ["Contract"]
 
 BOOLEANS = [
-    "Under 30",
-    "Senior Citizen",
+    #"Under 30",  # EDIT ALICE: removed - derived from Age 
+    #"Senior Citizen", # EDIT ALICE: removed - derived from Age 
     "Married",
-    "Dependents",
-    "Referred a Friend",
+    #"Dependents", # EDIT ALICE: removed - derived from Dependents
+    #"Referred a Friend",  # EDIT ALICE: removed - derived from Number of Referrals 
     "Phone Service",
     "Multiple Lines",
     "Internet Service",
@@ -144,7 +160,9 @@ TARGET = "Churn Label"
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import (OneHotEncoder, 
+                                   OrdinalEncoder, # ALICE EDIT: added to encode Contract keeping its order (0/1/2)
+                                   StandardScaler)
 
 # %%
 # numeric pipelines
@@ -159,12 +177,30 @@ num_pipeline = Pipeline(
 )
 
 # %%
+# Categorical pipeline: "None" is a valid category in Offer / Internet Type,
+# but pandas reads it as NaN by default, so we restore it before one-hot encoding.
+cat_pipeline = Pipeline(
+    [
+        ("imputer", SimpleImputer(strategy="constant", fill_value="None")),
+        ("onehot", OneHotEncoder(handle_unknown="ignore")),
+    ]
+)
+
+# %%
 preprocessor = ColumnTransformer(
     transformers=[
         ("num", num_pipeline, NUMERICALS),
-        ("nominals", OneHotEncoder(), CATEGORICAL_NOMINALS),
+         # before: ("nominals", OneHotEncoder(), CATEGORICAL_NOMINALS),
+        ("nominals", cat_pipeline, CATEGORICAL_NOMINALS),  # ALICE EDIT: cat_pipeline keeps "None" (valid category) in Offer / Internet Type
         # ('keep_as_is', 'passthrough', CATEGORICAL_ORDINALS), # TODO: enhance these as necessary, encode differently
-        ("ordinals", OneHotEncoder(), CATEGORICAL_ORDINALS),
-    ],
+        # before: ("ordinals", OneHotEncoder(), CATEGORICAL_ORDINALS),
+        ("ordinals", OrdinalEncoder(categories=[["Month-to-Month", "One Year", "Two Year"]]), CATEGORICAL_ORDINALS),  # ALICE EDIT: Contract - ordered 0 - "Month-to-Month", 1- "One Year", 2 -"Two Year"
+        ("booleans", OneHotEncoder(drop="if_binary", handle_unknown="ignore"), BOOLEANS), # ALICE EDIT: Yes/No columns -> one 0/1 column each (BOOLEANS was defined but never used, so they were dropped)
+    
+],
     remainder="drop",
 )
+
+
+
+# %%

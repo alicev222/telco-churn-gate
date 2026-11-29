@@ -48,7 +48,10 @@ print(f"shape: {population.shape}")
 print(f"unique zip codes: {population['Zip Code'].nunique()}")
 
 # %%
-services = pd.read_excel("data/Telco_customer_churn_services.xlsx")
+# %%
+# ALICE EDIT: keep "None" in Offer / Internet Type (valid category, not missing)
+services = pd.read_excel("data/Telco_customer_churn_services.xlsx", keep_default_na=False, na_values=[""])
+# services = pd.read_excel("data/Telco_customer_churn_services.xlsx")  # original
 services.head()
 
 # %%
