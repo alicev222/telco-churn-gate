@@ -90,71 +90,38 @@ Will create the `telco/scripts/classify.py`
 
 ## Workflow
 
-Preparing the model and making use of it in production requires planning for the common steps and separating the training orchestrations:
+The project is automated and may be run from a terminal, which means it can be run on a CICD platform, local or cloud environment. 
 
-1. Data Orchestration: During training, we join 5 static excel spreadsheets which is not the case in production. The data orchestration stage covers joining the input files.
-1. ML Preprocessing: In production, the ML pipeline expects a unified matrix (Pandas DataFrame or Numpy Arrays) where every row represents one observation for classification. We do not expect to perform joins and file system operations. Preprocessing is automatically applied to production requests as part of fulfiling requests.
+On a dev environment, you may `sync` to install the project, e.g.:
 
-### Stage 1: Data Orchestration
-```python
-def create_dataset(demo, loc, pop, serv, status):
-    # Join data sources
-    df_demo = pd.read_excel(demo)
-    df_loc = pd.read_excel(loc)
-    df_pop = pd.read_excel(pop)
-    df_serv = pd.read_excel(serv)
-    df_status = pd.read_excel(status)
-
-    # Merge into a single flat DataFrame
-    base_df = df_tx.merge(df_demo, df_loc, df_pop, df_serv ...)
-    final_df = base_df.join(pop, on='zip_code')
-    return final_df
-
-# Training Phase
-X_train_raw = create_dataset("demo.xlsx", "loc.xlsx", "pop.xlsx", "serv.xlsx", "status.xlsx")
-
+```sh
+uv sync
 ```
 
-### Stage 2: Training
-
-```python
-preprocessor = ColumnTransformer(
-    transformers=[
-        ("encode_city", OneHotEncoder(handle_unknown="ignore"), ["City"]),
-        ("scale_numeric", StandardScaler(), ["Age", "Usage"]),
-        ("keep_as_is", "passthrough", ["Latitude", "Longitude"]),
-    ],
-    remainder="drop",  # drop unlisted columns
-)
-
-# bundle preprocessor and model
-model_pipeline = Pipeline(
-    steps=[("preprocessor", preprocessor), ("classifier", OurFinalClassifier())]
-)
-
-# train and Save
-model_pipeline.fit(X_train_raw, y_train)
-joblib.dump(model_pipeline, "ml_pipeline.pkl")
+Help running the command is available
+```sh
+telco --help  # or telco
 ```
 
-## Stage 3: Production usage
-```
-Input could come from an API, Streaming or Batch
+The output shows the usage and available commands:
+
+```sh
+Usage: telco [OPTIONS] COMMAND [ARGS]...
+
+  Telco churn pipeline.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  model        Make a model from the file generated in the orchestration...
+  orchestrate  Read the raw source files, merge them and write the merged...
+  run_all      Run the full pipeline in order: orchestrate, then model.
 ```
 
-```python
-production_input = pd.DataFrame(
-    [
-        {
-            "Customer ID": 9921,  # Will be dropped by remainder='drop'
-            "City": "California",  # Will be encoded
-            "Age": 34,  # Will be scaled
-            "Longitude": 34.29023,  # Will be kept as-is
-            "Latitude": 102.38923,  # Will be kept as-is
-            "junk_column_1": "xyz",  # Will be dropped by remainder='drop'
-        }
-    ]
-)
-
-predictions = model_pipeline.predict(production_input)
+To run the full pipeline for example i.e. merge the files (orchestrate) and generate a model (model) at the same time:
+```sh
+telco run_all 
 ```
+
+> TODO: Pass in the path to the Telco files so that they are not hardcoded in the repo.
