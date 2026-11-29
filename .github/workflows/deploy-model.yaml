@@ -1,0 +1,59 @@
+name: Sync Model and Space to Hugging Face
+
+on:
+    push:
+        branches:
+            - main
+
+jobs:
+    deploy-to-hf:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+              with:
+                  lfs: true # Ensures Git LFS files like your 11MB .pkl are pulled properly
+
+            - name: Set up Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: "3.11"
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@v5
+
+            - name: Build telco_pipeline.pkl
+              run: uv run telco run_all
+
+            - name: Install huggingface_hub
+              run: pip install --upgrade huggingface_hub
+
+            - name: Upload .pkl to Hugging Face Model Repo
+              env:
+                  HF_TOKEN: ${{ secrets.HF_TELCO_TOKEN }}
+              run: |
+                  python -c "
+                  from huggingface_hub import HfApi
+                  api = HfApi()
+                  api.upload_file(
+                      path_or_fileobj='data/out/telco_pipeline.pkl',
+                      path_in_repo='model.pkl',
+                      repo_id='kehindeadewusi/telco-churn',
+                      repo_type='model',
+                  )
+                  "
+
+            # - name: Sync Gradio App to Hugging Face Space
+            #   env:
+            #       HF_TOKEN: ${{ secrets.HF_TOKEN }}
+            #   run: |
+            #       python -c "
+            #       from huggingface_hub import HfApi
+            #       api = HfApi()
+            #       api.upload_folder(
+            #           folder_path='space',
+            #           repo_id='YOUR_USERNAME/my-gradio-app',
+            #           repo_type='space',
+            #           delete_patterns='*', # Removes deleted files in your Space to keep it clean
+            #       )
+            #       "
