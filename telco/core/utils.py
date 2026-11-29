@@ -17,6 +17,9 @@ import os
 
 
 def print_centered_header(text):
+    """
+    usage: print_centered_header("header")
+    """
     try:
         terminal_width = os.get_terminal_size().columns
     except OSError:
@@ -26,7 +29,3 @@ def print_centered_header(text):
     formatted_text = f" {text} "
 
     print(formatted_text.center(terminal_width, "-"))
-
-
-# %%
-print_centered_header("Keni")

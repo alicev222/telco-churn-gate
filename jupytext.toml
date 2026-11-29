@@ -1,4 +1,4 @@
-# Pair notebooks: .ipynb under notebooks/, .py (percent) mirrors under scripts/.
-# From the notebook side:  notebooks/01_explore.ipynb  <->  scripts/01_explore.py
+# Pair notebooks: .ipynb under notebooks/, .py (percent) mirrors under telco/scripts/.
+# From the notebook side:  notebooks/01_explore.ipynb  <->  telco/scripts/01_explore.py
 # NOTE: prefix roots must be used in either none or all of the paired formats.
-formats = "notebooks///ipynb,scripts///py:percent"
+formats = "notebooks///ipynb,telco/scripts///py:percent"
