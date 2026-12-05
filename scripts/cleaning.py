@@ -181,9 +181,9 @@ num_pipeline = Pipeline(
 # but pandas reads it as NaN by default, so we restore it before one-hot encoding.
 cat_pipeline = Pipeline(
     [
-        ("imputer", SimpleImputer(strategy="constant", fill_value="None")),
-        ("onehot", OneHotEncoder(handle_unknown="ignore")),
-    ]
+            ("imputer", SimpleImputer(strategy="constant", fill_value="None")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore")),
+        ]
 )
 
 # %%
@@ -202,5 +202,3 @@ preprocessor = ColumnTransformer(
 )
 
 
-
-# %%
