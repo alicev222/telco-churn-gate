@@ -200,5 +200,3 @@ preprocessor = ColumnTransformer(
 ],
     remainder="drop",
 )
-
-
